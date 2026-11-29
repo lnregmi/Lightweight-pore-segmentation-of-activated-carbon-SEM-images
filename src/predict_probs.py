@@ -12,7 +12,7 @@ Written under results/phase4/pred/<model>/cv5-f<k>/<val|test>/ (git-ignored):
   <name>_p.png   uint8 min(floor(256 p), 255)
 The test masks are then compared with the ones saved during training, and the comparison is printed.
 
-Usage:  python -m src.keep_awake .venv/Scripts/python.exe -m src.predict_probs [--models ...]
+Usage:  python -m src.predict_probs [--models ...]
 """
 
 import argparse

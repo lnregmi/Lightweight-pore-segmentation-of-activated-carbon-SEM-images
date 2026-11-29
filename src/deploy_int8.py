@@ -24,7 +24,7 @@ INT8 if it lowers mean validation Dice by at most 0.5 points. The rest stays fp3
 Writes results/deploy_int8.json; src/summarize_phase3.py turns it into tables.
 
 Usage, plugged in and with the machine otherwise idle:
-    python -m src.keep_awake .venv/Scripts/python.exe -m src.deploy_int8
+    python -m src.deploy_int8
 """
 
 import argparse

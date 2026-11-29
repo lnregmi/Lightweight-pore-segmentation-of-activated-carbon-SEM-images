@@ -4,14 +4,14 @@
 # (every method, seed 0) and the summary table appear after step 4; the summary is rebuilt after
 # each later step.
 #
-# Usage, from the project root, plugged in:
-#   .venv/Scripts/python.exe -m src.keep_awake bash scripts/phase1.sh
+# Usage, from the project root:  bash scripts/phase1.sh
 set -eo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONWARNINGS=ignore PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=3
-PY=.venv/Scripts/python.exe
+PY=${PY:-python}
 MODELS="FPN-R50 DeepLabV3Plus-R50 UNet-R50 MONAI-UNet"
 NOISE="tensorflow|onednn|triton|hf_token|unauthenticated|single channel"
+mkdir -p results/logs
 LOG=results/logs/phase1.log
 
 step() { echo "=== [$(date '+%F %T')] $*" | tee -a "$LOG"; }
@@ -46,8 +46,5 @@ step "6. our recipe: paper split x 3 seeds"
 run -m src.train --models $MODELS --split paper_seed42 --folds 0 --seeds 42 0 1
 summarize
 
-step "7. our recipe: leave-one-series-out, seed 0"
-run -m src.train --models $MODELS --split loso --folds 0 1 2 3 --seeds 0
-summarize
 
 step "done"

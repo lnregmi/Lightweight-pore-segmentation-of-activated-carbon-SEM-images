@@ -13,7 +13,7 @@ pip install -r requirements.txt
 
 ## Data
 
-Download the SEM images and masks of Pokharel et al. (IEEE Access 12, 2024, 50217–50243) from
+Download the SEM images and masks of the dataset paper [1] from
 https://github.com/bhimrazy/sem-segmentation and place them in:
 
 ```
@@ -32,7 +32,7 @@ Run the scripts in order (GPU recommended); each step uses the outputs of the pr
 | 1 | `bash scripts/phase1.sh` then `bash scripts/phase1_followup.sh` | Benchmark networks and classical methods |
 | 2 | `bash scripts/phase2.sh` | All networks, accuracy and CPU cost |
 | 3 | `bash scripts/phase3.sh` | Pixel-size input, FiLM, distillation, INT8 |
-| 4 | `bash scripts/phase4.sh` | Porosity, pore sizes and pore classes |
+| 4 | `bash scripts/phase4.sh` | CPU times, INT8 model, porosity, pore sizes and pore classes |
 | 5 | `bash scripts/phase5.sh` | Learning curves |
 | 6 | `bash scripts/make_figures.sh` | Tables, analyses and figures |
 | 7 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures |
@@ -42,7 +42,26 @@ each script with `PY=.venv/Scripts/python.exe`. CPU times depend on the processo
 
 ## Citation
 
-See `CITATION.cff`. Please also cite the dataset paper (doi:10.1109/ACCESS.2024.3381523).
+See `CITATION.cff` for this code. The dataset paper:
+
+[1] B. Pokharel, D. S. Pandey, A. Sapkota, B. Yadav, V. Gurung, M. P. Adhikari, L. N. Regmi and
+N. B. Adhikari, "A comparative study of state-of-the-art deep learning models for semantic segmentation
+of pores in scanning electron microscope images of activated carbon," *IEEE Access*, vol. 12,
+pp. 50217–50243, 2024, doi: 10.1109/ACCESS.2024.3381523.
+
+```bibtex
+@article{pokharel2024,
+  author  = {Pokharel, Bishwas and Pandey, Deep Shankar and Sapkota, Anjuli and Yadav, Bhimraj and
+             Gurung, Vasanta and Adhikari, Mandira Pradhananga and Regmi, Lok Nath and Adhikari, Nanda Bikram},
+  title   = {A Comparative Study of State-of-the-Art Deep Learning Models for Semantic Segmentation of
+             Pores in Scanning Electron Microscope Images of Activated Carbon},
+  journal = {IEEE Access},
+  volume  = {12},
+  pages   = {50217--50243},
+  year    = {2024},
+  doi     = {10.1109/ACCESS.2024.3381523}
+}
+```
 
 ## License
 

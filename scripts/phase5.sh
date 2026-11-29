@@ -4,13 +4,13 @@
 # About 7.5 h for TinyNetD-FPN, then about 12 h for FPN-R50; each queue is draw-major, so a stopped
 # queue still has every size and fold of the draws it finished.
 #
-# Usage, from the project root, plugged in:
-#   .venv/Scripts/python.exe -m src.keep_awake bash scripts/phase5.sh
+# Usage, from the project root:  bash scripts/phase5.sh
 set -eo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONWARNINGS=ignore PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=3 PYTHONIOENCODING=utf-8
-PY=.venv/Scripts/python.exe
+PY=${PY:-python}
 NOISE="tensorflow|onednn|triton|hf_token|unauthenticated|single channel|unexpected keys"
+mkdir -p results/logs
 LOG=results/logs/phase5.log
 
 step() { echo "=== [$(date '+%F %T')] $*" | tee -a "$LOG"; }

@@ -2,13 +2,13 @@
 # Phase 1 follow-up, from the audit of the first complete results: classical methods on wider grids
 # (the first grids' edges were chosen), the U-Net epoch-cap check, and the pore-level filter analysis.
 #
-# Usage, from the project root, plugged in:
-#   .venv/Scripts/python.exe -m src.keep_awake bash scripts/phase1_followup.sh
+# Usage, from the project root:  bash scripts/phase1_followup.sh
 set -eo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONWARNINGS=ignore PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=3 PYTHONIOENCODING=utf-8
-PY=.venv/Scripts/python.exe
+PY=${PY:-python}
 NOISE="tensorflow|onednn|triton|hf_token|unauthenticated|single channel"
+mkdir -p results/logs
 LOG=results/logs/phase1_followup.log
 
 step() { echo "=== [$(date '+%F %T')] $*" | tee -a "$LOG"; }

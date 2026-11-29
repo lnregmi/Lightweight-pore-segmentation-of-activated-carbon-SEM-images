@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the tables, analyses and figures from results/ (run after the training scripts).
-#   bash scripts/make_figures.sh           (PY=.venv/Scripts/python.exe bash scripts/make_figures.sh on Windows)
+#   bash scripts/make_figures.sh           (Windows: PY=.venv/Scripts/python.exe bash scripts/make_figures.sh)
 # Image figures: python -m src.paper_figures && python -m src.failure_analysis
 set -euo pipefail
 cd "$(dirname "$0")/.."

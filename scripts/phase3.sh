@@ -4,13 +4,13 @@
 # Design and selection rules: the pre-registered design of Phase 3 (fixed 2026-11-12, before any result).
 # The baselines (TinyNetD-FPN, its 1/2 and 1/4 scale versions, FPN-R50) are the Phase 1-2 runs.
 #
-# Usage, from the project root, plugged in:
-#   .venv/Scripts/python.exe -m src.keep_awake bash scripts/phase3.sh
+# Usage, from the project root:  bash scripts/phase3.sh
 set -eo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONWARNINGS=ignore PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=3 PYTHONIOENCODING=utf-8
-PY=.venv/Scripts/python.exe
+PY=${PY:-python}
 NOISE="tensorflow|onednn|triton|hf_token|unauthenticated|single channel|unexpected keys"
+mkdir -p results/logs
 LOG=results/logs/phase3.log
 CV="--split cv5 --folds 0 1 2 3 4 --seeds 0 1 2"
 

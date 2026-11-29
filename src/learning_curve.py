@@ -16,7 +16,7 @@ Writes results/phase5/<model>/cv5-f<k>_n<n|all>_d<d>.json (src/train.py's record
 probability maps (src/predict_probs.py's format) under results/phase5/<model>/pred/<tag>/ (git-ignored):
 best/val, best/test and final/test.
 
-Usage:  python -m src.keep_awake .venv/Scripts/python.exe -m src.learning_curve [--models ...] [--sizes ...]
+Usage:  python -m src.learning_curve [--models ...] [--sizes ...]
 """
 
 import argparse

@@ -11,7 +11,7 @@ results/resources_passes.csv; resources.csv gets the median and the min-max rang
 memory are deterministic and are not re-measured.
 
 Usage, plugged in and with the machine otherwise idle:
-    python -m src.keep_awake .venv/Scripts/python.exe -m src.retime_models --passes 3
+    python -m src.retime_models --passes 3
 """
 
 import argparse

@@ -5,13 +5,13 @@
 # for 10 models chosen on seed-0 validation Dice (at least 3 with <= 1 M params). The shortlist for
 # the input-resolution sweep is chosen on validation Dice after step 5.
 #
-# Usage, from the project root, plugged in:
-#   .venv/Scripts/python.exe -m src.keep_awake bash scripts/phase2.sh
+# Usage, from the project root:  bash scripts/phase2.sh
 set -eo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONWARNINGS=ignore PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=3 PYTHONIOENCODING=utf-8
-PY=.venv/Scripts/python.exe
+PY=${PY:-python}
 NOISE="tensorflow|onednn|triton|hf_token|unauthenticated|single channel"
+mkdir -p results/logs
 LOG=results/logs/phase2.log
 PHASE1="FPN-R50 DeepLabV3Plus-R50 UNet-R50 MONAI-UNet"
 MODELS="EGE-UNet MONAI-UNet-w4 UNeXt-S MONAI-UNet-w8 MobileNetV3S050-FPN MobileNetV3S075-FPN TinyNetD-FPN

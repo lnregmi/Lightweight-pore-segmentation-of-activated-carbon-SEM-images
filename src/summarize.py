@@ -130,7 +130,6 @@ def main():
     paper_cv = load("paper_protocol/*/cv5-f*_seed*.json", PHASE1_MODELS)
     ours_split = load("ours/*/paper_seed42-f*_seed*.json", PHASE1_MODELS)
     ours = load("ours/*/cv5-f*_seed*.json", PHASE1_MODELS)
-    ours_loso = load("ours/*/loso-f*_seed*.json", PHASE1_MODELS)
     classical = load("classical/*/cv5-f*.json")
     res = resources()
     groups = json.loads((SPLIT_DIR / "groups.json").read_text())
@@ -296,13 +295,6 @@ def main():
             gain = lambda m: 100 * float(np.mean([our_scores[m][n] - paper_scores[m][n] for n in names]))
             lines.append(f"| {s} | {len(names)} | " + " | ".join(f"{gain(m):+.1f}" for m in models) + " |")
 
-    lines += ["", "## Generalization: leave-one-series-out, our recipe, native Dice", "",
-              "| Model | " + " | ".join(f"Held out {s}" for s in SERIES) + " | Mean over series | cv5 (same model) |",
-              "|---|---|---|---|---|---|---|"]
-    for m in sorted(ours_loso):
-        cells = [pm(r["test"]["dice_mean"] for r in ours_loso[m] if series_of(r["per_image"][0]["name"]) == s) for s in SERIES]
-        lines.append(f"| {m} | " + " | ".join(cells) + f" | {pm(r['test']['dice_mean'] for r in ours_loso[m])} "
-                     f"| {pm(r['test']['dice_mean'] for r in ours.get(m, []))} |")
 
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(PROJECT_ROOT)}")
