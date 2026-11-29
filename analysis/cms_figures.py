@@ -165,7 +165,7 @@ save(fig, "fig_accuracy_cost")
 PUB = ["DeepLabV3Plus-R50", "FPN-R50", "UNet-R50", "MONAI-UNet"]
 LAB = {"DeepLabV3Plus-R50": "DeepLabV3+", "FPN-R50": "FPN", "UNet-R50": "U-Net", "MONAI-UNet": "MONAI U-Net"}
 panels = [("dice", "Dice [points]", 1), ("iou", "IoU [points]", 1), ("boundary_f1", "Boundary F1 [points]", 1),
-          ("pore_f1_raw", "Pore F1, unfiltered [points]", 1), ("porosity_err_pp", "Porosity error [pp]", -1),
+          ("pore_f1_raw", "Pore F1, unfiltered [points]", 1), ("porosity_err_pp", "Pore-fraction error [pp]", -1),
           ("psd_w1", r"$\mathcal{W}_1$ [decades]", -1)]
 fig, axes = plt.subplots(2, 3, figsize=(DOUBLE, 3.6), sharey=True, layout="constrained")
 for k, (ax, (key, title, sign)) in enumerate(zip(axes.flat, panels)):
@@ -194,7 +194,7 @@ save(fig, "fig_published_metrics")
 
 # ------------------------------------------------------------------ Fig. strata: paired differences
 fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.5), sharey=True, gridspec_kw={"width_ratios": [4, 3]}, layout="constrained")
-for k, (ax, (kind, xlabel)) in enumerate(zip(axes, (("magnification", "Magnification band"), ("pore_fraction", "Porosity of the label mask")))):
+for k, (ax, (kind, xlabel)) in enumerate(zip(axes, (("magnification", "Magnification band"), ("pore_fraction", "Pore fraction of the label mask")))):
     strata = list(A["C"][kind])
     x = np.arange(len(strata))
     for j, (ref, label, color, marker) in enumerate((("vs_fpn_r50", "TinyNetD-FPN − FPN-R50", ORANGE, "s"),
@@ -218,7 +218,7 @@ for k, (ax, (kind, xlabel)) in enumerate(zip(axes, (("magnification", "Magnifica
     ax.set_xticks(x, [stratum(s, kind) + f"\nn = {A['C'][kind][s]['images']}" for s in strata])
     ax.set_xlabel(xlabel)
     style(ax)
-    tag(ax, "ab"[k], ("By magnification band", "By porosity of the label mask")[k])
+    tag(ax, "ab"[k], ("By magnification band", "By pore fraction of the label mask")[k])
 axes[0].set_ylabel("Paired Dice difference [points]")
 fig.legend(loc="outside upper center", ncol=2, frameon=False)
 save(fig, "fig_strata")
@@ -300,18 +300,19 @@ for k, (ax, m, color) in enumerate(zip(axes[:2], ("TinyNetD-FPN", "FPN-R50"), (B
     r = list(MET["models"][m]["test"].values())
     p = 100 * np.array([x["porosity_pred"] for x in r]); g = 100 * np.array([x["porosity_gt"] for x in r])
     d = p - g
-    bias, half = d.mean(), 1.96 * d.std(ddof=1)
+    ba = json.load(open(f"{REPO}/results/measurement_analysis.json"))["bland_altman"][m]   # clustered limits
+    bias, (lo, hi) = ba["bias"], ba["loa"]
     ax.scatter((p + g) / 2, d, s=8, color=color, alpha=0.75, linewidth=0)
-    for yv, ls in ((bias, "-"), (bias - half, "--"), (bias + half, "--")):
+    for yv, ls in ((bias, "-"), (lo, "--"), (hi, "--")):
         ax.axhline(yv, color=MUTED, linewidth=0.7, linestyle=ls)
-    ax.text(0.98, bias + half, neg(f"+1.96 SD: {bias + half:+.1f}"), transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=7, bbox=BOX)
-    ax.text(0.98, bias - half, neg(f"-1.96 SD: {bias - half:+.1f}"), transform=ax.get_yaxis_transform(), ha="right", va="top", fontsize=7, bbox=BOX)
+    ax.text(0.98, hi, neg(f"Upper limit {hi:+.1f}"), transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=7, bbox=BOX)
+    ax.text(0.98, lo, neg(f"Lower limit {lo:+.1f}"), transform=ax.get_yaxis_transform(), ha="right", va="top", fontsize=7, bbox=BOX)
     ax.text(0.98, bias, neg(f"Bias {bias:+.2f}"), transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=7, bbox=BOX)
-    ax.set_xlabel("Mean porosity [%]")
+    ax.set_xlabel("Mean areal pore fraction [%]")
     ax.set_ylim(-35, 35)
     style(ax)
-    tag(ax, "ab"[k], f"Porosity agreement, {m}")
-axes[0].set_ylabel("Predicted − labelled porosity [pp]")
+    tag(ax, "ab"[k], f"Pore-fraction agreement, {m}")
+axes[0].set_ylabel("Predicted − labelled pore fraction [pp]")
 ax = axes[2]
 edges = np.array(MET["psd_edges"]); merge = 2
 nb = (len(edges) - 1) // merge * merge

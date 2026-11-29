@@ -7,6 +7,9 @@
   scale equals the ratio of the two magnifications (read from the databar), so it also finds
   zoom series and rejects chance texture matches. Fold k is test, fold k+1 is validation,
   the other three train.
+- cv5_random: the same 5-fold scheme with every image as its own group (zoom series split across folds),
+  for the size of the leakage.
+- loso: leave-one-group-out over the four file-name groups (P, W, mo, unsuffixed), one per precursor.
 
 Run as a script to write splits/*.json and data/overlap_pairs.csv:  python -m src.splits
 """
@@ -113,6 +116,22 @@ def cv_splits(names, series, groups, k=5, seed=0) -> list[dict[str, list[str]]]:
     return splits
 
 
+def loso_splits(names, series, groups, seed=0) -> list[dict[str, list[str]]]:
+    splits = []
+    for held_out in sorted(set(series)):
+        rest = [i for i, s in enumerate(series) if s != held_out]
+        _, val = next(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed).split(
+            rest, [series[i] for i in rest], [groups[i] for i in rest]))
+        val = {rest[i] for i in val}
+        splits.append({
+            "held_out_series": held_out,
+            "train": sorted(names[i] for i in rest if i not in val),
+            "val": sorted(names[i] for i in val),
+            "test": sorted(names[i] for i, s in enumerate(series) if s == held_out),
+        })
+    return splits
+
+
 def main():
     samples = list_samples()  # duplicate img_79 excluded
     names, series = [s["name"] for s in samples], [s["series"] for s in samples]
@@ -130,6 +149,8 @@ def main():
     outputs = {
         "paper_seed42.json": paper_split(),
         "cv5.json": cv_splits(names, series, groups),
+        "cv5_random.json": cv_splits(names, series, np.arange(len(names))),
+        "loso.json": loso_splits(names, series, groups),
         "groups.json": {n: int(g) for n, g in zip(names, groups)},
     }
     for filename, obj in outputs.items():

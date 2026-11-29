@@ -1,7 +1,7 @@
 # Lightweight pore segmentation of activated carbon SEM images
 
-Code for the article "Lightweight deep learning for pore characterization of activated carbon from
-scanning electron microscope images".
+Code for the article "Lightweight deep learning for multiscale pore characterization of activated carbon
+from scanning electron microscope images".
 
 ## Setup
 
@@ -20,8 +20,10 @@ https://github.com/bhimrazy/sem-segmentation and place them in:
 sem-activated-carbon-dataset/sem-activated-carbon-dataset/
 ```
 
-`data/metadata.csv` (pixel sizes) and `splits/` (5-fold cross-validation, zoom series kept in one fold)
-are included.
+`data/metadata.csv` (pixel sizes) and `splits/` are included: `groups.json` (zoom-series units),
+`cv5.json` (5-fold cross-validation, zoom series kept in one fold), `cv5_random.json` (the same scheme
+with zoom series split, for the leakage), `loso.json` (leave one file-name group out) and
+`paper_seed42.json` (split of the dataset paper).
 
 ## Reproduce
 
@@ -34,11 +36,29 @@ Run the scripts in order (GPU recommended); each step uses the outputs of the pr
 | 3 | `bash scripts/phase3.sh` | Pixel-size input, FiLM, distillation, INT8 |
 | 4 | `bash scripts/phase4.sh` | CPU times, INT8 model, porosity, pore sizes and pore classes |
 | 5 | `bash scripts/phase5.sh` | Learning curves |
-| 6 | `bash scripts/make_figures.sh` | Tables, analyses and figures |
-| 7 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures |
+| 6 | `bash scripts/phase11.sh` | Leave-one-group-out, random vs grouped split, workflow time, morphology, examples |
+| 7 | `bash scripts/make_figures.sh` | Tables, statistics, synthetic validation and figures |
+| 8 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures |
+
+Scripts for the analyses of the article:
+
+| Script | Content |
+|---|---|
+| `src/phase10.py` | Multiscale pore-size estimator (Eq. 6) on zoom series and material classes |
+| `src/multiscale_validation.py` | Synthetic microstructures with known pore-size distribution (CPU only, ~1 h) |
+| `src/measurement_analysis.py` | Group-aware conformal intervals, clustered Bland–Altman, bootstrap intervals, detectability, three seeds |
+| `src/generalization.py` | Leakage and leave-one-group-out summary |
+| `src/morphology.py` | Circularity, aspect ratio, solidity and perimeter by group |
+| `src/workflow_timing.py` | CPU time and peak memory of the complete workflow |
 
 Results are written to `results/`, figures to `figures/` and `results/figures/`. On Windows, prefix
 each script with `PY=.venv/Scripts/python.exe`. CPU times depend on the processor.
+
+## Environment of the article
+
+Seeds 0, 1 and 2 (`--seeds`). Training: NVIDIA RTX 4070 Laptop GPU (8 GB). CPU times: one thread pinned
+to a performance core of an Intel Core Ultra 9 185H. Python 3.13, PyTorch 2.12, segmentation-models-pytorch
+0.6.0, ONNX Runtime 1.26 (versions in `requirements.txt`).
 
 ## Citation
 

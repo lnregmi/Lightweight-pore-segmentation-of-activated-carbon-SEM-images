@@ -1,7 +1,7 @@
 """Phase 10: multiscale pore-size distributions from zoom series, and conformal porosity intervals.
 
 Runs on saved results only (results/phase4_metrology.json, splits/, data/metadata.csv); no images,
-no GPU. Pre-registered design of Phase 10.
+no GPU.
 
 A. Multiscale pore-size distribution (PSD)
    Each image measures pores only within its window of diameters: from its resolvability floor
@@ -43,6 +43,7 @@ OUT_JSON, OUT_MD = RESULTS / "phase10.json", RESULTS / "phase10_summary.md"
 H, W = 896, 1280
 K_MAIN, K_SENS = 4.0, (2.0, 8.0)
 EPS, ALPHAS = 0.02, (0.10, 0.05)
+EFFECTIVE_D_PX = 2 * math.sqrt(100 / math.pi)   # equivalent diameter of 100 px: the smallest pores the networks detect
 MODELS = ("TinyNetD-FPN", "FPN-R50", "TinyNetD-FPN.int8")
 BOOT, SEED = 1000, 0
 TEMPERATURE_SERIES = {"P": "Peach stone (P)", "U": "Unsuffixed 3-digit (U)"}
@@ -364,7 +365,7 @@ def main():
 
 
 def report(out) -> list[str]:
-    L = ["# Phase 10 summary", "", "Pre-registered in the pre-registered design of Phase 10. Model: TinyNetD-FPN seed 0, test images of cv5.", ""]
+    L = ["# Phase 10 summary", "", "Model: TinyNetD-FPN seed 0, test images of cv5.", ""]
     L += ["## A. Multiscale pore-size distribution of zoom series", ""]
     for k, rows in out["series"].items():
         gain = [r["span"] - r["best_single_span"] for r in rows]
@@ -447,7 +448,12 @@ def figures(out, edges):
     for i, n in enumerate(names):
         ok = window(edges, tiny[n]["floor_nm"], meta[n]["nm"])
         lo, hi = 10 ** edges[:-1][ok].min(), 10 ** edges[1:][ok].max()
-        ax.plot([lo, hi], [i, i], color=BLUE, linewidth=3.2, solid_capstyle="butt")
+        eff = max(lo, EFFECTIVE_D_PX * meta[n]["nm"])
+        ax.plot([lo, eff], [i, i], color="#a6cbe3", linewidth=3.2, solid_capstyle="butt",
+                label="Nominal only" if i == 0 else None)
+        ax.plot([eff, hi], [i, i], color=BLUE, linewidth=3.2, solid_capstyle="butt",
+                label="Effective" if i == 0 else None)
+    ax.legend(frameon=False, loc="upper right", fontsize=6, handlelength=1.2)
     ax.set_yticks(range(len(names)), [f"\u00d7{meta[n]['mag']:,.0f}" for n in names])
     ax.set_xscale("log"); ax.xaxis.set_major_formatter(plain)
     ax.set_xlabel("Measurable diameter [nm]")
@@ -484,8 +490,8 @@ def figures(out, edges):
     for c, x_, y_ in zip(ca["classes"], xs, ys):
         ax.annotate(c, (x_, y_), xytext=(3, 1), textcoords="offset points", fontsize=6)
     ax.set_xlim(0, top); ax.set_ylim(0, top)
-    ax.set_xlabel("Label porosity [%]")
-    ax.set_ylabel("TinyNetD-FPN porosity [%]")
+    ax.set_xlabel("Label pore fraction [%]")
+    ax.set_ylabel("TinyNetD-FPN pore fraction [%]")
     subcaption(ax, "(d) Material classes")
     ax.text(0.97, 0.05, f"Spearman \u03c1 = {ca['rho_phi']:.2f}", transform=ax.transAxes, ha="right", fontsize=6.5)
     for ax in axes:
@@ -495,8 +501,10 @@ def figures(out, edges):
     fig.savefig(fig_dir / "phase10_multiscale.pdf")
     plt.close(fig)
 
-    # Fig. conformal: intervals against label porosity, and coverage by stratum
-    iv = out["conformal"][f"TinyNetD-FPN|scaled|{ALPHAS[0]}"]["per_image"]
+    # Fig. conformal: group-aware intervals (src/measurement_analysis.py) against the label pore fraction,
+    # and coverage by stratum
+    from src.measurement_analysis import group_conformal
+    iv = group_conformal(tiny, "scaled", ALPHAS[0])
     rows = sorted(iv.values(), key=lambda r: r["p_hat"])
     fig, axes = plt.subplots(1, 2, figsize=(DOUBLE_IN, 2.5), layout="constrained", gridspec_kw={"width_ratios": [3, 2]})
     ax = axes[0]
@@ -506,18 +514,18 @@ def figures(out, edges):
     miss = [i for i, r in enumerate(rows) if not r["covered"]]
     ax.scatter(x, [100 * r["p"] for r in rows], s=6, marker="x", color=INK, linewidth=0.6, label="Label")
     ax.scatter(miss, [100 * rows[i]["p"] for i in miss], s=22, facecolor="none", edgecolor=ORANGE, linewidth=0.9, label="Label outside interval")
-    ax.set_xlabel("Test images, sorted by predicted porosity")
-    ax.set_ylabel("Porosity [%]")
+    ax.set_xlabel("Test images, sorted by predicted pore fraction")
+    ax.set_ylabel("Areal pore fraction [%]")
     subcaption(ax, "(a) 127 test images, 90 % intervals")
     ax.legend(frameon=False, loc="upper left")
     ax = axes[1]
-    st = out["conformal"][f"TinyNetD-FPN|scaled|{ALPHAS[0]}"]["summary"]["strata"]
+    st = summarize_intervals(iv, groups, meta)["strata"]
     labels = list(st)
     ax.barh(range(len(labels)), [100 * st[k]["coverage"] for k in labels], color=BLUE, height=0.6)
     ax.axvline(90, color=INK, linewidth=0.7, linestyle="--")
     pretty = {"mag 0-2000": "\u00d7 < 2k", "mag 2000-10000": "\u00d72k\u201310k", "mag 10000-50000": "\u00d710k\u201350k",
-              "mag 50000-inf": "\u00d7 \u2265 50k", "porosity low": "Porosity, low third", "porosity mid": "Porosity, middle third",
-              "porosity high": "Porosity, high third"}
+              "mag 50000-inf": "\u00d7 \u2265 50k", "porosity low": "Pore fraction, low third", "porosity mid": "Pore fraction, middle third",
+              "porosity high": "Pore fraction, high third"}
     ax.set_yticks(range(len(labels)), [f"{pretty.get(k, k)} (n = {st[k]['n']})" for k in labels])
     ax.invert_yaxis()
     ax.set_xlim(50, 100)
