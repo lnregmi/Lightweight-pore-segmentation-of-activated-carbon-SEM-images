@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Lightweight deep learning for pore characterization of activated carbon from scanning electron microscope images"
+type: software
+authors:
+  - family-names: "[Family name]"
+    given-names: "[Given name]"
+repository-code: "https://github.com/lnregmi/Lightweight-pore-segmentation-of-activated-carbon-SEM-images"
+keywords:
+  - activated carbon
+  - scanning electron microscopy
+  - pore segmentation
+  - porosity
+  - lightweight neural network
+references:
+  - type: article
+    authors:
+      - {family-names: Pokharel, given-names: Bishwas}
+      - {family-names: Pandey, given-names: Deep Shankar}
+      - {family-names: Sapkota, given-names: Anjuli}
+      - {family-names: Yadav, given-names: Bhimraj}
+      - {family-names: Gurung, given-names: Vasanta}
+      - {family-names: Adhikari, given-names: Mandira Pradhananga}
+      - {family-names: Regmi, given-names: Lok Nath}
+      - {family-names: Adhikari, given-names: Nanda Bikram}
+    title: "A Comparative Study of State-of-the-Art Deep Learning Models for Semantic Segmentation of Pores in Scanning Electron Microscope Images of Activated Carbon"
+    journal: "IEEE Access"
+    volume: 12
+    start: 50217
+    end: 50243
+    year: 2024
+    doi: "10.1109/ACCESS.2024.3381523"

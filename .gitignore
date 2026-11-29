@@ -1,0 +1,31 @@
+# --- not tracked ---
+# Dataset (300 MB, not ours to redistribute)
+sem-activated-carbon-dataset/
+*.tif
+# Baseline repo (has its own git history)
+sem-segmentation/
+# PDFs
+*.pdf
+# Environment and caches
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Large model files
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+# Predicted masks (regenerable from checkpoints; thousands of small PNGs)
+results/**/pred/
+# Manuscript (not part of the reproducibility package)
+paper/
+paper_overleaf.zip
+*.zip
+# Backups
+*.bak
+# Outputs of the scripts
+results/
+figures/
+analysis/*.json

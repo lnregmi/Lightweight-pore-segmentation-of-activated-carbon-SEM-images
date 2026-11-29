@@ -1,0 +1,18 @@
+# Python 3.13.
+# Install PyTorch first for your platform from https://pytorch.org, then: pip install -r requirements.txt
+torch>=2.12
+segmentation-models-pytorch==0.6.0
+timm>=1.0
+monai>=1.4            # benchmark MONAI U-Net and its loss only
+numpy>=2.0
+scipy>=1.14
+scikit-image>=0.24
+scikit-learn>=1.5
+opencv-python>=4.10
+pillow>=11
+matplotlib>=3.9
+joblib>=1.4
+psutil>=6
+nvidia-ml-py>=12      # training energy (optional, NVIDIA GPUs only)
+onnx>=1.21            # deployment (Phase 3 E)
+onnxruntime>=1.26     # deployment (Phase 3 E)
