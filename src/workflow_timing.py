@@ -36,7 +36,7 @@ def network(int8: bool):
         from src.deploy_int8 import ONNX_DIR, Core, load, ort_runner, pipeline, policy, session
         model = load(MODEL, FOLD, 0)
         core, decide = Core(model).eval(), policy(model)
-        run = ort_runner(session(ONNX_DIR / f"{MODEL}_cv5-f{FOLD}_seed0.int8.onnx", None))
+        run = ort_runner(session(ONNX_DIR / f"{MODEL}_cv5-f{FOLD}_seed0.int8.onnx", 1))
 
         def prob(image, scale):
             nm = float(scale[0, 0])

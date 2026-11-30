@@ -28,6 +28,8 @@ with zoom series split, for the leakage), `loso.json` (leave one file-name group
 ## Reproduce
 
 Run the scripts in order (GPU recommended); each step uses the outputs of the previous one.
+After steps 1-5, `bash scripts/run_revision.sh` runs all remaining experiments (steps 6 and 6b) and the
+analyses in one go and writes `results/revision_results.zip`.
 
 | Step | Command | Output |
 |---|---|---|
