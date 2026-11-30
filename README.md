@@ -37,6 +37,7 @@ Run the scripts in order (GPU recommended); each step uses the outputs of the pr
 | 4 | `bash scripts/phase4.sh` | CPU times, INT8 model, porosity, pore sizes and pore classes |
 | 5 | `bash scripts/phase5.sh` | Learning curves |
 | 6 | `bash scripts/phase11.sh` | Leave-one-group-out, random vs grouped split, workflow time, morphology, examples |
+| 6b | `bash scripts/phase12.sh` | Optional: elastic and grid distortion for TinyNetD-FPN |
 | 7 | `bash scripts/make_figures.sh` | Tables, statistics, synthetic validation and figures |
 | 8 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures |
 
