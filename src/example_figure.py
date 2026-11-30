@@ -26,7 +26,8 @@ def main():
     elsevier_style()
     per = {}
     for f in range(5):
-        for p in json.load(open(RES / "ours" / "TinyNetD-FPN" / f"cv5-f{f}_seed0.json"))["per_image"]:
+        base = RES / "colab_baseline" if (RES / "colab_baseline").exists() else RES / "ours"   # same run as the masks
+        for p in json.load(open(base / "TinyNetD-FPN" / f"cv5-f{f}_seed0.json"))["per_image"]:
             per[p["name"]] = (p["dice"], f)
     names = sorted(per, key=lambda n: per[n][0])
     picks = [names[int(q * (len(names) - 1))] for q in (0.9, 0.5, 0.1)]
@@ -37,6 +38,7 @@ def main():
         s = samples_by_name([n])[0]
         img, gt = load_image(s["image"]), load_mask(s["mask"])
         pred = predicted_mask(n, per[n][1], choices, nm_of[n])
+        dice = 2 * (gt & pred).sum() / max(gt.sum() + pred.sum(), 1)   # of the mask shown
         cmp_ = np.zeros(gt.shape + (3,))
         cmp_[gt & pred] = (0.0, 0.45, 0.70)     # true positive, blue
         cmp_[~gt & pred] = (0.84, 0.37, 0.0)    # false positive, vermillion
@@ -46,7 +48,7 @@ def main():
             ax.imshow(im, cmap="gray" if col < 2 else None, interpolation="nearest")
             ax.set_xticks([]); ax.set_yticks([])
             if col == 0:
-                ax.set_ylabel(f"{title}\n{n}, Dice {100 * per[n][0]:.1f} %", fontsize=7)
+                ax.set_ylabel(f"{title}\n{n}, Dice {100 * dice:.1f} %", fontsize=7)
             if row == 2:
                 ax.set_xlabel(f"({'abc'[col]}) {lab}", fontsize=7.5)
     for sp in axes.ravel():

@@ -83,6 +83,13 @@ def main():
     out = {k: {"median_ms": float(np.median(v)), "p90_ms": float(np.percentile(v, 90))} for k, v in stages.items()}
     out["peak_rss_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     out["images"] = len(stages["total"])
+    import platform
+    cpu = platform.processor()
+    try:
+        cpu = next(l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name"))
+    except (OSError, StopIteration):
+        pass
+    out["cpu"] = cpu
     p = PROJECT_ROOT / "results" / f"workflow_timing{'_int8' if args.int8 else ''}.json"
     json.dump(out, open(p, "w"), indent=1)
     print(json.dumps(out, indent=1))
