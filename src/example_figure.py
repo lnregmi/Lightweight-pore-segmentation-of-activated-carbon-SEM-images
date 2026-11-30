@@ -26,7 +26,7 @@ def main():
     elsevier_style()
     per = {}
     for f in range(5):
-        base = RES / "colab_baseline" if (RES / "colab_baseline").exists() else RES / "ours"   # same run as the masks
+        base = RES / "rebuilt_baseline" if (RES / "rebuilt_baseline").exists() else RES / "ours"   # same run as the masks
         for p in json.load(open(base / "TinyNetD-FPN" / f"cv5-f{f}_seed0.json"))["per_image"]:
             per[p["name"]] = (p["dice"], f)
     names = sorted(per, key=lambda n: per[n][0])
