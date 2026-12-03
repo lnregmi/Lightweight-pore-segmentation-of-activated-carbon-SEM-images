@@ -96,7 +96,10 @@ def gpu_energy():
 
 def on_ac_power() -> bool:
     """True when plugged in (or on a machine without a battery). On battery, clocks and timings drop."""
-    battery = psutil.sensors_battery()
+    try:
+        battery = psutil.sensors_battery()
+    except (OSError, AttributeError, NotImplementedError):   # cloud machines (e.g. Colab) without power data
+        return True
     return battery is None or battery.power_plugged
 
 
