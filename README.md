@@ -1,5 +1,7 @@
 # Lightweight pore segmentation of activated carbon SEM images
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25189565.svg)](https://doi.org/10.5281/zenodo.25189565)
+
 Code for the article "Lightweight deep learning for multiscale pore characterization of activated carbon
 from scanning electron microscope images".
 
@@ -99,7 +101,7 @@ to a performance core of an Intel Core Ultra 9 185H. Python 3.13, PyTorch 2.12, 
 
 ## Citation
 
-See `CITATION.cff` for this code. The dataset paper:
+See `CITATION.cff` for this code. Archived version: Zenodo, doi:10.5281/zenodo.25189565 (v1.0.0). The dataset paper:
 
 [1] B. Pokharel, D. S. Pandey, A. Sapkota, B. Yadav, V. Gurung, M. P. Adhikari, L. N. Regmi and
 N. B. Adhikari, "A comparative study of state-of-the-art deep learning models for semantic segmentation

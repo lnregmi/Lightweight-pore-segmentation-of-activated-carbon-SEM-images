@@ -7,6 +7,8 @@ authors:
     given-names: "Ashim"
   - family-names: "Regmi"
     given-names: "Loknath"
+doi: "10.5281/zenodo.25189565"
+version: "1.0.0"
 repository-code: "https://github.com/lnregmi/Lightweight-pore-segmentation-of-activated-carbon-SEM-images"
 keywords:
   - activated carbon
