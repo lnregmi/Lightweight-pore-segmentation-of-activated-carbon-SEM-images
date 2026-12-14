@@ -78,7 +78,7 @@ def run(model_name: str, split: str, fold: int, seed: int, config: dict, save_ch
     parts = load_fold(split, fold)
     train_set = TileDataset(samples_by_name(parts["train"] if train_names is None else train_names), config["tile"],
                             config["tiles_per_image"], scale_jitter=config["scale_jitter"],
-                            epoch_tiles=config.get("epoch_tiles"), geometric=config.get("geometric"))
+                            epoch_tiles=config.get("epoch_tiles"))
     target = band_target(model_name)
     if target is None:
         loader = DataLoader(train_set, batch_size=config["batch_size"], shuffle=True, drop_last=True)
@@ -166,11 +166,9 @@ def main():
     parser.add_argument("--save-checkpoint", action="store_true")
     parser.add_argument("--overwrite", action="store_true", help="re-run even if the result file exists")
     parser.add_argument("--results-dir", type=Path, default=RESULTS_DIR)
-    parser.add_argument("--geometric", choices=["elastic_grid"], help="extra geometric augmentation of the tiles")
     args = parser.parse_args()
     code_version()  # fingerprint the code now, before any later edits on disk
-    config = {**CONFIG, **({"epochs": args.epochs} if args.epochs else {}),
-              **({"geometric": args.geometric} if args.geometric else {})}
+    config = {**CONFIG, **({"epochs": args.epochs} if args.epochs else {})}
     torch.backends.cudnn.benchmark = True
 
     for seed in args.seeds:

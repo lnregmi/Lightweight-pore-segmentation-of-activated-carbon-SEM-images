@@ -96,40 +96,6 @@ def augment_intensity(x: torch.Tensor) -> torch.Tensor:
     return x.clamp(0, 1)
 
 
-def _smooth_field(shape, sigma: float) -> np.ndarray:
-    """Random displacement field in [-1, 1], smoothed by a Gaussian of `sigma` px (torch RNG)."""
-    f = (torch.rand(shape) * 2 - 1).numpy().astype(np.float32)
-    f = cv2.GaussianBlur(f, (0, 0), sigma)
-    return f / max(float(np.abs(f).max()), 1e-6)
-
-
-def elastic_maps(size: int, alpha: float = 8.0, sigma: float = 24.0):
-    """Elastic deformation (Simard et al. 2003): smooth random displacement of at most `alpha` px."""
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
-    return xx + alpha * _smooth_field((size, size), sigma), yy + alpha * _smooth_field((size, size), sigma)
-
-
-def grid_maps(size: int, cells: int = 5, limit: float = 0.3):
-    """Grid distortion: the tile is split into `cells` x `cells` cells whose widths and heights are scaled
-    by factors in [1 - limit, 1 + limit]; the coordinates are interpolated linearly inside the cells."""
-    def axis():
-        w = 1 + limit * (torch.rand(cells) * 2 - 1).numpy()
-        knots_src = np.concatenate([[0], np.cumsum(w) / w.sum()]) * (size - 1)
-        knots_dst = np.linspace(0, size - 1, cells + 1)
-        return np.interp(np.arange(size), knots_dst, knots_src).astype(np.float32)
-    ax, ay = axis(), axis()
-    return np.broadcast_to(ax[None, :], (size, size)).copy(), np.broadcast_to(ay[:, None], (size, size)).copy()
-
-
-def warp_pair(image: np.ndarray, mask: np.ndarray, kind: str):
-    """Apply one geometric warp to an image (linear) and its mask (nearest)."""
-    mx, my = (elastic_maps if kind == "elastic" else grid_maps)(image.shape[0])
-    image = cv2.remap(np.ascontiguousarray(image), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
-    mask = cv2.remap(np.ascontiguousarray(mask).astype(np.uint8), mx, my, cv2.INTER_NEAREST,
-                     borderMode=cv2.BORDER_REFLECT_101).astype(bool)
-    return image, mask
-
-
 class TileDataset(torch.utils.data.Dataset):
     """Random square tiles cropped from full-resolution images, with random scale, rot90 and flips.
 
@@ -137,19 +103,18 @@ class TileDataset(torch.utils.data.Dataset):
     spread evenly over the images (tile k comes from image k mod images), so a subset of the images
     can be trained for the same number of steps as the full set. `scale_jitter` (lo, hi) draws a
     log-uniform zoom: a crop of tile/zoom px, at most the image height, is resized to the tile;
-    None keeps native pixels. `geometric` = "elastic_grid" applies an elastic deformation to a quarter of
-    the tiles and a grid distortion to another quarter. Randomness comes from torch's RNG so each
+    None keeps native pixels. Randomness comes from torch's RNG so each
     DataLoader worker gets a different stream.
     """
 
     def __init__(self, samples: list[dict], tile: int = 512, tiles_per_image: int = 4,
                  augment: bool = True, scale_jitter: tuple[float, float] | None = None,
-                 epoch_tiles: int | None = None, geometric: str | None = None):
+                 epoch_tiles: int | None = None):
         self.images = [load_image(s["image"]) for s in samples]
         self.masks = [load_mask(s["mask"]) for s in samples]
         self.nm = [pixel_size(s) for s in samples]
         self.tile, self.tiles_per_image, self.augment = tile, tiles_per_image, augment
-        self.scale_jitter, self.epoch_tiles, self.geometric = scale_jitter, epoch_tiles, geometric
+        self.scale_jitter, self.epoch_tiles = scale_jitter, epoch_tiles
 
     def __len__(self):
         return self.epoch_tiles or len(self.images) * self.tiles_per_image
@@ -176,10 +141,6 @@ class TileDataset(torch.utils.data.Dataset):
             image, mask = np.rot90(image, k), np.rot90(mask, k)
             if flip:
                 image, mask = image[:, ::-1], mask[:, ::-1]
-            if self.geometric == "elastic_grid":
-                u = float(torch.rand(()))
-                if u < 0.5:
-                    image, mask = warp_pair(image, mask, "elastic" if u < 0.25 else "grid")
         return (torch.from_numpy(np.ascontiguousarray(image)).float()[None] / 255,
                 torch.from_numpy(np.ascontiguousarray(mask)).float()[None],
                 torch.tensor([self.nm[i], self.tile / crop], dtype=torch.float32))

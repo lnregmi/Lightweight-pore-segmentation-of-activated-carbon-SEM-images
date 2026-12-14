@@ -7,8 +7,6 @@
   scale equals the ratio of the two magnifications (read from the databar), so it also finds
   zoom series and rejects chance texture matches. Fold k is test, fold k+1 is validation,
   the other three train.
-- cv5_random: the same 5-fold scheme with every image as its own group (zoom series split across folds),
-  for the size of the leakage.
 - loso: leave-one-group-out over the four file-name groups (P, W, mo, unsuffixed), one per precursor.
 
 Run as a script to write splits/*.json and data/overlap_pairs.csv:  python -m src.splits
@@ -149,7 +147,6 @@ def main():
     outputs = {
         "paper_seed42.json": paper_split(),
         "cv5.json": cv_splits(names, series, groups),
-        "cv5_random.json": cv_splits(names, series, np.arange(len(names))),
         "loso.json": loso_splits(names, series, groups),
         "groups.json": {n: int(g) for n, g in zip(names, groups)},
     }

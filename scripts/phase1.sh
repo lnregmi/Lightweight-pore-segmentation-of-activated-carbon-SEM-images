@@ -46,5 +46,8 @@ step "6. our recipe: paper split x 3 seeds"
 run -m src.train --models $MODELS --split paper_seed42 --folds 0 --seeds 42 0 1
 summarize
 
+step "7. our recipe: leave-one-group-out, seed 0"
+run -m src.train --models $MODELS --split loso --folds 0 1 2 3 --seeds 0
+summarize
 
 step "done"

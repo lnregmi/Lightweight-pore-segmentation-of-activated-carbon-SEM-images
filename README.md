@@ -71,9 +71,8 @@ sem-activated-carbon-dataset/sem-activated-carbon-dataset/
 ```
 
 `data/metadata.csv` (pixel sizes) and `splits/` are included: `groups.json` (zoom-series units),
-`cv5.json` (5-fold cross-validation, zoom series kept in one fold), `cv5_random.json` (the same scheme
-with zoom series split), `loso.json` (leave one file-name group out) and `paper_seed42.json` (split of
-the dataset paper).
+`cv5.json` (5-fold cross-validation, zoom series kept in one fold), `loso.json` (leave one file-name
+group out) and `paper_seed42.json` (split of the dataset paper).
 
 ## Reproduce
 
@@ -81,17 +80,13 @@ Run the scripts in order (GPU recommended); each step uses the outputs of the pr
 
 | Step | Command | Output |
 |---|---|---|
-| 1 | `bash scripts/phase1.sh` then `bash scripts/phase1_followup.sh` | Benchmark networks, published protocol, classical methods, leave-one-group-out of FPN-R50 |
+| 1 | `bash scripts/phase1.sh` then `bash scripts/phase1_followup.sh` | Benchmark networks, published protocol, classical methods, leave-one-group-out |
 | 2 | `bash scripts/phase2.sh` | All networks, accuracy and CPU cost |
 | 3 | `bash scripts/phase3.sh` | Pixel-size input, FiLM, distillation, INT8 |
 | 4 | `bash scripts/phase4.sh` | CPU times, INT8 model, pore fraction, pore sizes and pore classes |
 | 5 | `bash scripts/phase5.sh` | Learning curves |
 | 6 | `bash scripts/make_figures.sh` | Tables, statistics, synthetic validation, multiscale estimator, conformal intervals, figures |
 | 7 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures of the supplementary material |
-
-Optional experiments, not reported in the article: `bash scripts/phase11.sh` (leave-one-group-out of
-TinyNetD-FPN, random against grouped split, workflow time, morphology) and `bash scripts/phase12.sh`
-(elastic and grid distortion). `bash scripts/run_revision.sh` runs both and the analyses in one go.
 
 Results are written to `results/`, figures to `figures/` and `results/figures/`. On Windows, prefix
 each script with `PY=.venv/Scripts/python.exe`. CPU times depend on the processor.
