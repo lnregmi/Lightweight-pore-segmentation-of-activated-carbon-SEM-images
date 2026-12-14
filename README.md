@@ -3,6 +3,56 @@
 Code for the article "Lightweight deep learning for multiscale pore characterization of activated carbon
 from scanning electron microscope images".
 
+## Main results
+
+Five-fold cross-validation on 127 SEM images of activated carbon from four precursors, with every zoom
+series in one fold, against 30 networks and four classical methods.
+
+| Measure | TinyNetD-FPN | FPN-R50 |
+|---|---|---|
+| Parameters | 0.95 M | 26 M |
+| Dice | 66.0 | 66.7 |
+| Pore F1 | 51.2 | 56.8 |
+| CPU time per image, one thread | 248 ms (INT8: 139 ms) | 2,818 ms |
+
+- TinyNetD-FPN exceeds the four networks of the published benchmark [1] by 5.5 to 9.3 Dice points
+  (Holm-corrected p ≤ 0.011).
+- 14 of the 25 test images of the published split have an image of the same zoom series in the training
+  set; this leakage raises the Dice of these images by 9.1 points.
+- On synthetic zoom series, the multiscale estimator recovers the areal pore fraction with a mean error of
+  −1.2 % (single images: 27 %).
+- The group-aware conformal intervals of the pore fraction reach a coverage of 94.5 %.
+
+## Article structure and code
+
+The article consists of a main paper and a supplementary material (Sections S1–S7).
+
+| Article | Content | Code |
+|---|---|---|
+| Sec. 2.1, Table 2 | SEM images, pixel sizes, zoom series | `src/metadata.py`, `src/splits.py`, `data/`, `splits/` |
+| Sec. 2.2–2.3, Fig. 2, Table 3 | TinyNetD-FPN | `src/tiny_models.py`, `src/models.py` |
+| Sec. 2.4 | Training | `src/train.py`, `src/data.py` |
+| Sec. 2.5 | Pore separation, local thickness, IUPAC classes | `src/pores.py`, `src/pore_filter.py`, `src/phase4_metrology.py` |
+| Sec. 2.6 | Multiscale pore-size estimator | `src/phase10.py` |
+| Sec. 2.7 | Group-aware conformal intervals | `src/measurement_analysis.py` |
+| Sec. 2.8 | Benchmark networks, published protocol, classical methods | `src/reproduce_paper.py`, `src/classical.py` |
+| Sec. 2.10 | CPU time, FLOPs, INT8 deployment | `src/profile_models.py`, `src/retime_models.py`, `src/deploy_int8.py`, `analysis/arch_profile.py` |
+| Sec. 3.1, Table 4 | Accuracy against the benchmark networks | `src/paper_tables.py`, `analysis/new_analyses.py` |
+| Sec. 3.2, Figs. 3–4, Table 5 | Accuracy and computational cost | `analysis/cms_figures.py`, `analysis/math_checks.py` |
+| Sec. 3.3, Fig. 5, Table 6 | Pore fraction, pore-size distribution, pore classes | `src/summarize_phase4.py`, `analysis/cms_figures.py` |
+| Sec. 3.4, Fig. 6 | Pore detectability | `src/measurement_analysis.py` |
+| Sec. 3.5, Figs. 7–9 | Synthetic validation, multiscale distributions, conformal intervals | `src/multiscale_validation.py`, `src/phase10.py` |
+| Sec. 3.6, Table 7 | Precursor groups | `src/phase10.py` |
+| Sec. 3.7, Fig. 10 | Leave-one-group-out, learning curves | `src/learning_curve.py`, `src/summarize_phase5.py` |
+| S1 | Published protocol against cross-validation, leakage | `src/reproduce_paper.py`, `src/paper_figures.py`, `analysis/cms_figures.py` |
+| S2 | SEM images and label masks | `src/paper_figures.py` |
+| S3 | Compared configurations | `src/paper_tables.py` |
+| S4–S5 | Six indicators, robustness across magnifications | `analysis/new_analyses.py`, `analysis/cms_figures.py` |
+| S6 | SEM metadata, distillation, quantization | `src/summarize_phase3.py`, `src/deploy_int8.py` |
+| S7 | Failure cases | `src/failure_analysis.py` |
+
+The graphical abstract is made by `analysis/graphical_abstract.py`.
+
 ## Setup
 
 Python 3.13. Install PyTorch for your platform (https://pytorch.org), then:
@@ -14,7 +64,7 @@ pip install -r requirements.txt
 ## Data
 
 Download the SEM images and masks of the dataset paper [1] from
-https://github.com/bhimrazy/sem-segmentation and place them in:
+https://github.com/sem-segmentation/sem-segmentation and place them in:
 
 ```
 sem-activated-carbon-dataset/sem-activated-carbon-dataset/
@@ -22,37 +72,26 @@ sem-activated-carbon-dataset/sem-activated-carbon-dataset/
 
 `data/metadata.csv` (pixel sizes) and `splits/` are included: `groups.json` (zoom-series units),
 `cv5.json` (5-fold cross-validation, zoom series kept in one fold), `cv5_random.json` (the same scheme
-with zoom series split, for the leakage), `loso.json` (leave one file-name group out) and
-`paper_seed42.json` (split of the dataset paper).
+with zoom series split), `loso.json` (leave one file-name group out) and `paper_seed42.json` (split of
+the dataset paper).
 
 ## Reproduce
 
 Run the scripts in order (GPU recommended); each step uses the outputs of the previous one.
-After steps 1-5, `bash scripts/run_revision.sh` runs all remaining experiments (steps 6 and 6b) and the
-analyses in one go and writes `results/revision_results.zip`.
 
 | Step | Command | Output |
 |---|---|---|
-| 1 | `bash scripts/phase1.sh` then `bash scripts/phase1_followup.sh` | Benchmark networks and classical methods |
+| 1 | `bash scripts/phase1.sh` then `bash scripts/phase1_followup.sh` | Benchmark networks, published protocol, classical methods, leave-one-group-out of FPN-R50 |
 | 2 | `bash scripts/phase2.sh` | All networks, accuracy and CPU cost |
 | 3 | `bash scripts/phase3.sh` | Pixel-size input, FiLM, distillation, INT8 |
-| 4 | `bash scripts/phase4.sh` | CPU times, INT8 model, porosity, pore sizes and pore classes |
+| 4 | `bash scripts/phase4.sh` | CPU times, INT8 model, pore fraction, pore sizes and pore classes |
 | 5 | `bash scripts/phase5.sh` | Learning curves |
-| 6 | `bash scripts/phase11.sh` | Leave-one-group-out, random vs grouped split, workflow time, morphology, examples |
-| 6b | `bash scripts/phase12.sh` | Optional: elastic and grid distortion for TinyNetD-FPN |
-| 7 | `bash scripts/make_figures.sh` | Tables, statistics, synthetic validation and figures |
-| 8 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures |
+| 6 | `bash scripts/make_figures.sh` | Tables, statistics, synthetic validation, multiscale estimator, conformal intervals, figures |
+| 7 | `python -m src.paper_figures` and `python -m src.failure_analysis` | Image figures of the supplementary material |
 
-Scripts for the analyses of the article:
-
-| Script | Content |
-|---|---|
-| `src/phase10.py` | Multiscale pore-size estimator (Eq. 6) on zoom series and material classes |
-| `src/multiscale_validation.py` | Synthetic microstructures with known pore-size distribution (CPU only, ~1 h) |
-| `src/measurement_analysis.py` | Group-aware conformal intervals, clustered Bland–Altman, bootstrap intervals, detectability, three seeds |
-| `src/generalization.py` | Leakage and leave-one-group-out summary |
-| `src/morphology.py` | Circularity, aspect ratio, solidity and perimeter by group |
-| `src/workflow_timing.py` | CPU time and peak memory of the complete workflow |
+Optional experiments, not reported in the article: `bash scripts/phase11.sh` (leave-one-group-out of
+TinyNetD-FPN, random against grouped split, workflow time, morphology) and `bash scripts/phase12.sh`
+(elastic and grid distortion). `bash scripts/run_revision.sh` runs both and the analyses in one go.
 
 Results are written to `results/`, figures to `figures/` and `results/figures/`. On Windows, prefix
 each script with `PY=.venv/Scripts/python.exe`. CPU times depend on the processor.

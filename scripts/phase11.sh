@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generalization and workflow experiments (Sections 3.2 and 3.6 of the article).
+# Optional experiments, not reported in the article (leave-one-group-out of TinyNetD-FPN, random split, workflow time, morphology).
 # Needs the dataset, the cv5 checkpoints of Phase 2 and the Phase 4 masks.
 set -eo pipefail
 cd "$(dirname "$0")/.."
