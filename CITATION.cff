@@ -3,8 +3,10 @@ message: "If you use this software, please cite it as below."
 title: "Lightweight deep learning for multiscale pore characterization of activated carbon from scanning electron microscope images"
 type: software
 authors:
-  - family-names: "[Family name]"
-    given-names: "[Given name]"
+  - family-names: "Nepal"
+    given-names: "Ashim"
+  - family-names: "Regmi"
+    given-names: "Loknath"
 repository-code: "https://github.com/lnregmi/Lightweight-pore-segmentation-of-activated-carbon-SEM-images"
 keywords:
   - activated carbon
