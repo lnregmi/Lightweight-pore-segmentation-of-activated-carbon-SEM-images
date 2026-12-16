@@ -5,6 +5,8 @@
 Code for the article "Lightweight deep learning for multiscale pore characterization of activated carbon
 from scanning electron microscope images".
 
+Authors: Ashim Nepal and Loknath Regmi (corresponding author), Pulchowk Campus, Institute of Engineering, Tribhuvan University, Nepal.
+
 ## Main results
 
 Five-fold cross-validation on 127 SEM images of activated carbon from four precursors, with every zoom
