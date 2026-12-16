@@ -30,6 +30,8 @@ series in one fold, against 30 networks and four classical methods.
 The article consists of a main paper and a supplementary material (Sections S1–S7).
 
 | Article | Content | Code |
+
+Authors: Ashim Nepal and Loknath Regmi (corresponding author), Pulchowk Campus, Institute of Engineering, Tribhuvan University, Nepal.
 |---|---|---|
 | Sec. 2.1, Table 2 | SEM images, pixel sizes, zoom series | `src/metadata.py`, `src/splits.py`, `data/`, `splits/` |
 | Sec. 2.2–2.3, Fig. 2, Table 3 | TinyNetD-FPN | `src/tiny_models.py`, `src/models.py` |
