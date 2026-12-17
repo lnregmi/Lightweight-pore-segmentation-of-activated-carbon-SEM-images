@@ -126,4 +126,4 @@ pp. 50217–50243, 2024, doi: 10.1109/ACCESS.2024.3381523.
 
 ## License
 
-MIT
+MIT; see the LICENSE file.
